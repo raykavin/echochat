@@ -15,6 +15,14 @@ import (
 	"github.com/raykavin/echochat/internal/realtime"
 )
 
+func listenAddress() string {
+	// Docker forwards the host's loopback port to the workspace bridge.
+	if os.Getenv("ECHOCHAT_DEVCONTAINER") == "true" {
+		return "0.0.0.0:3000"
+	}
+	return "127.0.0.1:3000"
+}
+
 func Run(ctx context.Context) error {
 	if os.Getenv("ECHOCHAT_DEMO") != "true" {
 		return errors.New("only local demo sessions are implemented, set ECHOCHAT_DEMO=true for local use")
@@ -36,7 +44,7 @@ func Run(ctx context.Context) error {
 	cancel()
 	hub := realtime.New()
 	server := &http.Server{
-		Addr:              "127.0.0.1:3000",
+		Addr:              listenAddress(),
 		Handler:           httpapi.New(db, application.New(db, hub), hub),
 		BaseContext:       func(net.Listener) context.Context { return ctx },
 		ReadHeaderTimeout: 5 * time.Second,

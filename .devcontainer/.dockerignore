@@ -1,0 +1,3 @@
+# Only the Dockerfile is needed. Keep local configuration out of the build.
+*
+!Dockerfile

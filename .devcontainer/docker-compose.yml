@@ -1,20 +1,78 @@
+# Keep the original project and volume names so rebuilds reuse PostgreSQL and Claude.
+name: echochat
+
 services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: echochat_postgres_dev
+    networks:
+      - devnet
+    volumes:
+      - pgdata:/var/lib/postgresql
+    environment:
+      TZ: America/Belem
+      POSTGRES_USER: echochat
+      POSTGRES_PASSWORD: echochat-local
+      POSTGRES_DB: echochat
+    ports:
+      - "127.0.0.1:6432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U echochat -d echochat"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    restart: on-failure
+
   workspace:
-    build:
-      context: .devcontainer
-    command: sleep infinity
-    working_dir: /workspaces/echochat
+    tty: true
+    stdin_open: true
+    init: true
+    container_name: echochat_workspaces_dev
+    restart: on-failure
+    working_dir: /workspaces
+    env_file:
+      - path: .env.local
+        required: false
     environment:
       DATABASE_URL: postgres://echochat:echochat-local@postgres:5432/echochat?sslmode=disable
       TEST_DATABASE_URL: postgres://echochat:echochat-local@postgres:5432/echochat?sslmode=disable
+      ECHOCHAT_DEVCONTAINER: "true"
       PKG_MANAGER: "bun"
       CLAUDE_CONFIG_DIR: /home/vscode/.claude
-      TZ: America/Belem
+    build:
+      context: .
+      target: development
+      args:
+        GO_VERSION: "1.27"
+        NODE_VERSION: "24"
+        BUN_VERSION: "1.5.0"
+        TZ: America/Belem
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - devnet
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:8080:8080"
     volumes:
-      - .:/workspaces/echochat
+      - ../:/workspaces:rw
+      - go_bin:/go/bin
+      - go_pkg:/go/pkg
+      - node_modules:/workspaces/frontend/node_modules
+      - bun_cache:/home/vscode/.bun/install/cache
       - claude:/home/vscode/.claude
+      - ruflo_data:/home/vscode/.ruflo-project
+
+networks:
+  devnet:
+    driver: bridge
+
 volumes:
-  claude: {}
+  pgdata:
+  go_bin:
+  go_pkg:
+  node_modules:
+  bun_cache:
+  claude:
+  ruflo_data:

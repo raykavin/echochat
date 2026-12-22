@@ -22,7 +22,21 @@ Use Ctrl+C para encerrar os servidores. `make db-stop` para o banco e preserva o
 
 ### Dev Container
 
-Abra a pasta no VS Code com Dev Containers e execute **Reopen in Container**. Se o contêiner já existia antes da migração para Bun, use **Dev Containers: Rebuild Container**. A imagem contém Bun e a feature do Node.js mantém as ferramentas do Claude. O Compose inicia o banco e o comando pós-criação instala as dependências. Execute `make dev` no terminal do contêiner. Use as portas privadas encaminhadas para localhost. O [template de origem](https://github.com/raykavin/devcontainer-go-react) foi adaptado para o EchoChat. A configuração Git do clone é preservada.
+Use Docker Compose 2.24 ou superior e a extensão Dev Containers do VS Code. O [Compose do Dev Container](.devcontainer/docker-compose.yml) define o workspace e o PostgreSQL 18 do Docker Hub. A imagem de desenvolvimento inclui Go 1.27, Bun 1.5.0, Node.js 24 para as ferramentas do Claude e Fish.
+
+1. Se precisar de ajustes pessoais, copie [.devcontainer/.env.example](.devcontainer/.env.example) para `.devcontainer/.env.local`. Esse arquivo é opcional e fica fora do Git e do contexto de build.
+2. Abra a raiz do clone no VS Code e execute **Dev Containers: Reopen in Container**. Para atualizar um contêiner existente, execute **Dev Containers: Rebuild Container**.
+3. Aguarde o banco ficar pronto e a conclusão de `make setup`. No terminal do contêiner, em `/workspaces`, execute `make dev`. Abra [EchoChat](http://127.0.0.1:8080).
+
+| Serviço | Acesso no computador | Acesso no workspace |
+|---|---|---|
+| Frontend | `127.0.0.1:8080` | `127.0.0.1:8080` |
+| API | `127.0.0.1:3000` | `127.0.0.1:3000` |
+| PostgreSQL | `127.0.0.1:6432` | `postgres:5432` |
+
+O Compose publica as três portas apenas em loopback no host. Ele define `ECHOCHAT_DEVCONTAINER=true` no workspace para que a API e o Vite aceitem o encaminhamento pela rede privada do projeto. Não defina essa variável no host nem conecte outros serviços à rede de demonstração.
+
+O Dev Container preserva os volumes do PostgreSQL e do Claude e usa volumes próprios para Go, dependências do frontend, cache do Bun e dados opcionais do Ruflo. O Compose da raiz continua usando a porta 55433 para o desenvolvimento sem contêiner de trabalho. Os dois modos usam o mesmo projeto e banco. Encerre um antes de iniciar o outro e preserve os volumes.
 
 ### Com um banco PostgreSQL local já disponível
 

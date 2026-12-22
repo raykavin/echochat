@@ -1,20 +1,23 @@
 {
   "name": "EchoChat · Go + React + Bun",
-  "dockerComposeFile": ["../compose.yaml", "docker-compose.yml"],
+  "dockerComposeFile": "docker-compose.yml",
   "service": "workspace",
-  "workspaceFolder": "/workspaces/echochat",
+  "workspaceFolder": "/workspaces",
   "remoteUser": "vscode",
-  "features": {
-    "ghcr.io/devcontainers/features/node:1": {"version": "24"}
-  },
-  "forwardPorts": [8080, 3000],
   "portsAttributes": {
-    "8080": {"label": "EchoChat Web", "onAutoForward": "notify"},
-    "3000": {"label": "EchoChat API", "onAutoForward": "silent"}
+    "8080": {"label": "EchoChat Web", "onAutoForward": "ignore"},
+    "3000": {"label": "EchoChat API", "onAutoForward": "ignore"},
+    "5432": {"label": "EchoChat PostgreSQL", "onAutoForward": "ignore"}
   },
-  "postCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude && make setup",
+  "postCreateCommand": "sh .devcontainer/post-create.sh",
   "customizations": {
     "vscode": {
+      "settings": {
+        "terminal.integrated.profiles.linux": {
+          "fish": {"path": "/usr/bin/fish"}
+        },
+        "terminal.integrated.defaultProfile.linux": "fish"
+      },
       "extensions": ["golang.Go", "dbaeumer.vscode-eslint", "anthropic.claude-code"]
     }
   }
