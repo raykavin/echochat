@@ -14,7 +14,7 @@ Chat web corporativo em desenvolvimento. A entrega atual é uma demonstração l
 ## Limites
 
 - `backend/` contém o módulo Go `github.com/raykavin/echochat`. Execute comandos Go dentro dele. `cmd/api` inicia o processo. `internal/app` monta as dependências. Os casos de uso em `internal/modules` dependem das portas que consomem. HTTP, PostgreSQL e WebSocket ficam nas bordas.
-- `frontend/` usa React 19, TypeScript estrito, Vite e npm. Use `src/api.ts` para REST e `src/useConversation.ts` para sincronização. Preserve a ordem por canal e o UUID no reenvio. Mantenha conteúdo de chat como texto.
+- `frontend/` usa React 19, TypeScript estrito, Vite e Bun. Instale com `bun install --frozen-lockfile` e preserve `frontend/bun.lock` como único lockfile. Use `src/api.ts` para REST e `src/useConversation.ts` para sincronização. Preserve a ordem por canal e o UUID no reenvio. Mantenha conteúdo de chat como texto.
 - O piloto corporativo exige identidade verificada e autorização por sala. Nunca publique o modo de demonstração, seus dados ou sua configuração de banco na rede.
 
 ## Verificação

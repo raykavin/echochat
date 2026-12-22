@@ -4,7 +4,7 @@
 
 - Sessão local por nome, três canais públicos, histórico paginado, envio idempotente e aviso de atualização.
 - Interface responsiva com busca local, tratamento de falhas de envio, recuperação após reconexão e logout.
-- Testes Go, PostgreSQL, Node e Playwright, verificações de CI e orientação de trabalho para Claude Code.
+- Testes Go, PostgreSQL, Bun e Playwright, verificações de CI e orientação de trabalho para Claude Code.
 
 ## 1. Identidade corporativa
 

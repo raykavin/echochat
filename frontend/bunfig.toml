@@ -1,0 +1,6 @@
+[run]
+bun = true
+
+# Keep Playwright specs out of the unit runner.
+[test]
+root = "./tests"

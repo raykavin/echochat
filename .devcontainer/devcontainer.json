@@ -1,5 +1,5 @@
 {
-  "name": "EchoChat · Go + React",
+  "name": "EchoChat · Go + React + Bun",
   "dockerComposeFile": ["../compose.yaml", "docker-compose.yml"],
   "service": "workspace",
   "workspaceFolder": "/workspaces/echochat",

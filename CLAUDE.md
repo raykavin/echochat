@@ -4,7 +4,9 @@
 
 ## Início da sessão
 
-Leia o [roteiro](docs/roadmap.md) e o [índice de ADRs](docs/adr/README.md). Escolha a seção pertinente à tarefa. Trabalhe no escopo solicitado. O projeto já foi inicializado. Preserve o módulo Go, o lockfile npm, a linguagem da interface e os contratos do cliente. Para uma sessão nova, use `git status --short` e `git log -3 --oneline` para confirmar o estado atual.
+Leia o [roteiro](docs/roadmap.md) e o [índice de ADRs](docs/adr/README.md). Escolha a seção pertinente à tarefa. Trabalhe no escopo solicitado. O projeto já foi inicializado. Preserve o módulo Go, o lockfile `frontend/bun.lock`, a linguagem da interface e os contratos do cliente. Para uma sessão nova, use `git status --short` e `git log -3 --oneline` para confirmar o estado atual.
+
+Use Bun no frontend, inclusive nos worktrees do Vega. Os hooks e testes de orquestração usam Node.js 24. Para atualizar uma instalação existente, reconstrua o Dev Container e execute `make setup` se necessário.
 
 ## Comandos
 

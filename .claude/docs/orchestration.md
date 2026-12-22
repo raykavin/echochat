@@ -121,10 +121,9 @@ under a registered linked tree's `frontend/src/`. It ignores other agents.
 For manual use, run
 `make ai-prepare-react` at the root of a linked checkout.
 
-The helper requires a committed `frontend/package.json` and exactly one
-matching lockfile. It reads `PKG_MANAGER` from the environment or Compose.
-It uses `npm ci`, `pnpm install --frozen-lockfile` or
-`bun install --frozen-lockfile`, with lifecycle scripts disabled. This may
+The helper runs in Node 24 and checks the committed `frontend/package.json`
+and `frontend/bun.lock`. EchoChat sets `PKG_MANAGER=bun` in Compose.
+It runs `bun install --frozen-lockfile --ignore-scripts`. This may
 contact the registry. The temporary install uses only the manifest and lock
 at the same directory depth as `frontend/`. Projects requiring local
 workspace dependencies, install scripts or special configuration may need
@@ -242,7 +241,7 @@ execution based only on swarm initialization. Keep the existing approval gates.
 
 ## Validation and troubleshooting
 
-Run from the repository root with Node.js 20+ and Git.
+Run from the repository root with Node.js 24, Bun and Git.
 
 - `make ai-test` checks routing, concurrency, path ownership, role files,
   invalid input, handoffs, runtime notices and partial failures using the

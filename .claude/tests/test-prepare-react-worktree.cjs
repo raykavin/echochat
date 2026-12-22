@@ -13,7 +13,7 @@ const settings = require('../settings.json')
 const command = settings.hooks.PreToolUse.find(rule => rule.matcher === 'Edit|Write|MultiEdit').hooks[0].command
 const locks = { npm: 'package-lock.json', pnpm: 'pnpm-lock.yaml', bun: 'bun.lock' }
 
-function fixture(t, manager = 'npm') {
+function fixture(t, manager = 'bun') {
   const root = fs.mkdtempSync(join(tmpdir(), 'react preparation-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const main = join(root, 'main')
@@ -111,7 +111,7 @@ test('reject the primary tree, unregistered paths, wrong manager and redirected 
   run(2)
   assert.ok(fs.lstatSync(modules).isSymbolicLink())
   assert.ok(!fs.existsSync(log))
-  assert.ok(fs.existsSync(join(worker, 'frontend/package-lock.json')))
+  assert.ok(fs.existsSync(join(worker, 'frontend/bun.lock')))
 })
 
 test('incomplete user installs are preserved and install errors leave a clean retry', t => {
@@ -129,11 +129,11 @@ test('incomplete user installs are preserved and install errors leave a clean re
 
 test('a missing, mixed or uncommitted lockfile never starts an install', t => {
   const { worker, run, log } = fixture(t)
-  const lock = join(worker, 'frontend/package-lock.json')
+  const lock = join(worker, 'frontend/bun.lock')
   fs.writeFileSync(lock, 'local edits')
   run(2)
   fs.writeFileSync(lock, 'locked')
-  const other = join(worker, 'frontend/bun.lock')
+  const other = join(worker, 'frontend/package-lock.json')
   fs.writeFileSync(other, 'mixed')
   run(2)
   fs.unlinkSync(other)

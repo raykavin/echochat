@@ -6,7 +6,7 @@ Chat corporativo em Go e React. Esta primeira versão permite entrar com um nome
 
 ## Executar no computador
 
-Use Go 1.27, Node.js 24 com npm, Git, GNU Make, Bash, um compilador C para o detector de corrida e Docker com Compose v2 com suporte a `--wait`. No Linux, execute na raiz do clone.
+Use Go 1.27, [Bun](https://bun.sh/) 1.5.0, Git, GNU Make, Bash, um compilador C para o detector de corrida e Docker com Compose v2 com suporte a `--wait`. Para os hooks do Claude e a suíte de orquestração incluída em `make check`, instale também Node.js 24. No Linux, execute na raiz do clone.
 
 ```bash
 git clone https://github.com/raykavin/echochat.git
@@ -22,7 +22,7 @@ Use Ctrl+C para encerrar os servidores. `make db-stop` para o banco e preserva o
 
 ### Dev Container
 
-Abra a pasta no VS Code com Dev Containers e execute **Reopen in Container**. O Compose inicia o banco e o comando pós-criação instala as dependências. Execute `make dev` no terminal do contêiner. Use as portas privadas encaminhadas para localhost. O [template de origem](https://github.com/raykavin/devcontainer-go-react) foi adaptado para o EchoChat. A configuração Git do clone é preservada.
+Abra a pasta no VS Code com Dev Containers e execute **Reopen in Container**. Se o contêiner já existia antes da migração para Bun, use **Dev Containers: Rebuild Container**. A imagem contém Bun e a feature do Node.js mantém as ferramentas do Claude. O Compose inicia o banco e o comando pós-criação instala as dependências. Execute `make dev` no terminal do contêiner. Use as portas privadas encaminhadas para localhost. O [template de origem](https://github.com/raykavin/devcontainer-go-react) foi adaptado para o EchoChat. A configuração Git do clone é preservada.
 
 ### Com um banco PostgreSQL local já disponível
 
@@ -42,11 +42,13 @@ O banco deve existir e o usuário precisa poder criar tabelas. A API aplica migr
 
 ## Desenvolvimento
 
-O módulo em [backend/go.mod](backend/go.mod) é `github.com/raykavin/echochat`. Para usar o CLI do Go diretamente, rode `cd backend`. O frontend usa React 19, TypeScript estrito e Vite. A pasta [frontend](frontend) mantém um único lockfile npm.
+O módulo em [backend/go.mod](backend/go.mod) é `github.com/raykavin/echochat`. Para usar o CLI do Go diretamente, rode `cd backend`. O frontend usa React 19, TypeScript estrito, Vite e Bun. A versão do Bun é definida em [package.json](frontend/package.json). O único lockfile do frontend é [bun.lock](frontend/bun.lock).
+
+Dentro de `frontend/`, use `bun add <pacote>` ou `bun add -d <pacote>` para dependências de desenvolvimento. Versione o manifesto e o lockfile juntos. Use `bun run dev`, `bun test` e `bun run build` para trabalhar diretamente com o frontend. O [ADR 0009](docs/adr/0009-bun.md) detalha a migração.
 
 | Comando na raiz | Resultado |
 | --- | --- |
-| `make setup` | Baixa módulos e executa npm ci |
+| `make setup` | Baixa módulos e executa `bun install --frozen-lockfile` |
 | `make back-run` e `make front-dev` | Servidores separados em 3000 e 8080 |
 | `make check` | Formatação, vet, ESLint, tipos, testes unitários, builds e testes da orquestração |
 | `make integration` | Testa API, sessão, concorrência e WebSocket com PostgreSQL em esquema isolado |
@@ -58,7 +60,7 @@ Para os testes integrados, deixe o banco ativo e as portas 3000 e 8080 livres. I
 ```bash
 make check
 make integration
-(cd frontend && npx playwright install --with-deps --only-shell chromium)
+(cd frontend && bun run playwright install --with-deps --only-shell chromium)
 make e2e
 ```
 

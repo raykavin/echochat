@@ -14,7 +14,7 @@ help:
 
 setup:
 	cd backend && go mod download
-	cd frontend && npm ci
+	cd frontend && bun install --frozen-lockfile
 
 start: setup db-up
 	@$(MAKE) dev
@@ -32,7 +32,7 @@ back-run:
 	cd backend && ECHOCHAT_DEMO=true go run ./cmd/api
 
 front-dev:
-	cd frontend && npm run dev
+	cd frontend && bun run dev
 
 dev: back-build
 	@bash scripts/sh/dev.sh
@@ -41,7 +41,7 @@ back-test:
 	cd backend && go test -race ./...
 
 front-test:
-	cd frontend && npm test
+	cd frontend && bun test
 
 test: back-test front-test
 
@@ -49,19 +49,19 @@ integration:
 	cd backend && TEST_DATABASE_URL="$${TEST_DATABASE_URL:-$(LOCAL_DB)}" go test -race -tags=integration -count=1 ./...
 
 e2e:
-	cd frontend && ECHOCHAT_DEMO=true DATABASE_URL="$${TEST_DATABASE_URL:-$(LOCAL_DB)}" npm run e2e
+	cd frontend && ECHOCHAT_DEMO=true DATABASE_URL="$${TEST_DATABASE_URL:-$(LOCAL_DB)}" bun run e2e
 
 back-lint:
 	cd backend && test -z "$$(gofmt -l .)" && go vet ./...
 
 front-lint:
-	cd frontend && npm run lint
+	cd frontend && bun run lint
 
 front-typecheck:
-	cd frontend && npm run typecheck
+	cd frontend && bun run typecheck
 
 front-build:
-	cd frontend && npm run build
+	cd frontend && bun run build
 
 lint: back-lint front-lint front-typecheck
 check: lint test back-build front-build ai-test
@@ -74,7 +74,7 @@ ai-polaris ai-sirius ai-vega ai-rigel ai-nash:
 	@sh scripts/sh/ai-session.sh $(@:ai-%=%)
 
 ai-prepare-react:
-	@PKG_MANAGER=npm node .claude/hooks/prepare-react-worktree.cjs --here
+	@PKG_MANAGER=bun node .claude/hooks/prepare-react-worktree.cjs --here
 
 ai-test:
 	@node --test .claude/tests/*.cjs

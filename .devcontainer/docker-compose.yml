@@ -1,12 +1,13 @@
 services:
   workspace:
-    image: mcr.microsoft.com/devcontainers/go:2-1.27-trixie
+    build:
+      context: .devcontainer
     command: sleep infinity
     working_dir: /workspaces/echochat
     environment:
       DATABASE_URL: postgres://echochat:echochat-local@postgres:5432/echochat?sslmode=disable
       TEST_DATABASE_URL: postgres://echochat:echochat-local@postgres:5432/echochat?sslmode=disable
-      PKG_MANAGER: "npm"
+      PKG_MANAGER: "bun"
       CLAUDE_CONFIG_DIR: /home/vscode/.claude
       TZ: America/Belem
     depends_on:

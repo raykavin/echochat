@@ -30,13 +30,16 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
-      - uses: actions/setup-node@v6
+      - name: Set up Node for Claude tooling
+        uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: frontend/package.json
       - run: make setup
       - run: make check
       - run: make integration
-      - run: cd frontend && npx playwright install --with-deps --only-shell chromium
+      - run: cd frontend && bun run playwright install --with-deps --only-shell chromium
       - run: make e2e

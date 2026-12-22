@@ -11,6 +11,6 @@ export default defineConfig({
       url: 'http://127.0.0.1:3000/readyz',
       timeout: 120000,
     },
-    { command: 'npm run dev', url: 'http://127.0.0.1:8080' },
+    { command: 'bun run dev', url: 'http://127.0.0.1:8080' },
   ],
 })

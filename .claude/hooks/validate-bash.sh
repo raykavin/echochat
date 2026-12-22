@@ -44,7 +44,7 @@ if has "$RM"'(/go/(pkg|bin)|(~|\$HOME|\$\{HOME\}|/home/[^/[:space:]]+)/\.claude)
   block "deleting /go/pkg, /go/bin or ~/.claude (persistent caches and Claude credentials) is not allowed."
 fi
 if has "$RM"'(^|[[:space:]"/])node_modules/?([[:space:]"]|$)'; then
-  block "deleting node_modules (a persistent volume) is not allowed; change dependencies with the package manager, or run 'pnpm install' to repair them."
+  block "deleting node_modules (a persistent volume) is not allowed; change dependencies with the package manager, or run 'bun install --frozen-lockfile' to repair them."
 fi
 if has "$RM"'(~|\$HOME|\$\{HOME\}|/home/[^/[:space:]]+)/\.local/share/pnpm([/[:space:]"]|$)'; then
   block "deleting the pnpm store (a persistent volume) is not allowed."
