@@ -1,0 +1,42 @@
+name: EchoChat checks
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: echochat
+          POSTGRES_PASSWORD: echochat-local
+          POSTGRES_DB: echochat
+        ports:
+          - 55433:5432
+        options: >-
+          --health-cmd "pg_isready -U echochat -d echochat"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: make setup
+      - run: make check
+      - run: make integration
+      - run: cd frontend && npx playwright install --with-deps --only-shell chromium
+      - run: make e2e

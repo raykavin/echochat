@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "worktree": {
+    "baseRef": "head"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(go build *)",
+      "Bash(go vet *)",
+      "Bash(go test *)",
+      "Bash(go list *)",
+      "Bash(go doc *)",
+      "Bash(go env *)",
+      "Bash(go version)",
+      "Bash(gofmt -l *)",
+      "Bash(make back-test *)",
+      "Bash(make back-lint *)",
+      "Bash(make front-lint *)",
+      "Bash(make front-typecheck *)",
+      "Bash(make front-test *)",
+      "Bash(make front-build *)",
+      "Bash(make test *)",
+      "Bash(make lint *)",
+      "Bash(npm run lint *)",
+      "Bash(npm run typecheck *)",
+      "Bash(npm run build *)",
+      "Bash(npm ls *)",
+      "Bash(npm outdated *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(make back-build *)",
+      "Bash(go env *-w*)",
+      "Bash(go env *-u*)",
+      "Bash(gofmt *-w*)",
+      "Bash(go build *-o*)",
+      "Bash(go test *-o*)",
+      "Bash(go test *profile*)",
+      "Bash(go test *-trace*)",
+      "Bash(npm run lint *--fix*)",
+      "Bash(git diff *--output*)",
+      "Bash(git log *--output*)",
+      "Bash(git show *--output*)"
+    ],
+    "deny": [
+      "Read(./.devcontainer/.env.local)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./frontend/.env)",
+      "Read(./frontend/.env.local)",
+      "Read(./frontend/.env.*.local)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$AI_PREPARE_REACT_WORKTREE\" = 1 ]; then node \"$CLAUDE_PROJECT_DIR/.claude/hooks/prepare-react-worktree.cjs\" || exit 2; fi",
+            "timeout": 150
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-bash.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/limit-delegation.sh\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-edited-file.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

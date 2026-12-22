@@ -1,0 +1,75 @@
+# EchoChat
+
+Chat corporativo em Go e React. Esta primeira versão permite entrar com um nome local, conversar nos canais **geral**, **engenharia** e **ideias**, recuperar histórico e buscar nas mensagens já carregadas.
+
+> **Somente para desenvolvimento local.** O modo demo cria um usuário por entrada e aceita qualquer nome. Todos os canais são públicos para os participantes da demonstração. Não exponha o serviço na rede nem use conversas reais. Keycloak, mensagens privadas e anexos estão no [roteiro](docs/roadmap.md).
+
+## Executar no computador
+
+Use Go 1.27, Node.js 24 com npm, Git, GNU Make, Bash, um compilador C para o detector de corrida e Docker com Compose v2 com suporte a `--wait`. No Linux, execute na raiz do clone.
+
+```bash
+git clone https://github.com/raykavin/echochat.git
+cd echochat
+make start
+```
+
+Se você já tem o projeto, execute somente `make start` na raiz. Ele instala as dependências, inicia o PostgreSQL 18 em loopback, compila a API e executa a API e o Vite. O esquema e os três canais são criados na primeira inicialização.
+
+Abra [EchoChat](http://127.0.0.1:8080) em uma janela normal e outra anônima. Entre com nomes diferentes e envie uma mensagem em **geral**. Mude a segunda janela para **ideias** e confira se as conversas estão separadas. Recarregue para verificar a persistência. Duas abas do mesmo perfil compartilham o cookie.
+
+Use Ctrl+C para encerrar os servidores. `make db-stop` para o banco e preserva o volume. Nas próximas execuções, use `make db-up` e `make dev`. O Vite recarrega mudanças da interface. Para recompilar o Go, reinicie `make dev`.
+
+### Dev Container
+
+Abra a pasta no VS Code com Dev Containers e execute **Reopen in Container**. O Compose inicia o banco e o comando pós-criação instala as dependências. Execute `make dev` no terminal do contêiner. Use as portas privadas encaminhadas para localhost. O [template de origem](https://github.com/raykavin/devcontainer-go-react) foi adaptado para o EchoChat. A configuração Git do clone é preservada.
+
+### Com um banco PostgreSQL local já disponível
+
+```bash
+make setup
+DATABASE_URL='postgres://localhost:5432/echochat?sslmode=disable' make dev
+```
+
+O banco deve existir e o usuário precisa poder criar tabelas. A API aplica migrations pendentes em uma transação na inicialização. Só use um banco local dedicado. Se a porta 55433 estiver ocupada, use um banco existente dessa forma ou altere o mapeamento e as variáveis correspondentes.
+
+| Variável | Uso |
+| --- | --- |
+| `DATABASE_URL` | URL da aplicação. O Makefile usa o banco local do Compose na porta 55433 por padrão. |
+| `TEST_DATABASE_URL` | URL PostgreSQL de testes. O padrão do Makefile é o banco local. A integração cria um esquema temporário. O teste web grava conversas sintéticas no banco escolhido. |
+| `ECHOCHAT_DEMO` | Deve ser `true` para iniciar. Os alvos de desenvolvimento definem esse valor apenas no processo local. |
+| `CHROMIUM_PATH` | Opcional. Caminho do executável Chromium já instalado para o Playwright. |
+
+## Desenvolvimento
+
+O módulo em [backend/go.mod](backend/go.mod) é `github.com/raykavin/echochat`. Para usar o CLI do Go diretamente, rode `cd backend`. O frontend usa React 19, TypeScript estrito e Vite. A pasta [frontend](frontend) mantém um único lockfile npm.
+
+| Comando na raiz | Resultado |
+| --- | --- |
+| `make setup` | Baixa módulos e executa npm ci |
+| `make back-run` e `make front-dev` | Servidores separados em 3000 e 8080 |
+| `make check` | Formatação, vet, ESLint, tipos, testes unitários, builds e testes da orquestração |
+| `make integration` | Testa API, sessão, concorrência e WebSocket com PostgreSQL em esquema isolado |
+| `make e2e` | Inicia os servidores e valida duas sessões em Chromium |
+| `make ai` | Abre Claude Code se o CLI estiver instalado |
+
+Para os testes integrados, deixe o banco ativo e as portas 3000 e 8080 livres. Instale o navegador uma vez, se necessário.
+
+```bash
+make check
+make integration
+(cd frontend && npx playwright install --with-deps --only-shell chromium)
+make e2e
+```
+
+A API responde em [healthz](http://127.0.0.1:3000/healthz) e [readyz](http://127.0.0.1:3000/readyz). Se o chat não abrir, confira a prontidão do banco e se o navegador está em `http://127.0.0.1:8080`. Evite alternar entre localhost e 127.0.0.1 durante uma sessão.
+
+## Documentação
+
+- [Arquitetura e dados](docs/architecture.md)
+- [Contrato HTTP e WebSocket](docs/api.md)
+- [Decisões de arquitetura](docs/adr/README.md)
+- [Roteiro e critérios de aceite](docs/roadmap.md)
+- [Claude Code e sessões nomeadas](CLAUDE.md)
+- [Instruções compartilhadas](AGENTS.md)
+- [Verificações do GitHub Actions](.github/workflows/ci.yml)
